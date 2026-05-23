@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dream Canvas Image Studio</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23a855f7' stroke='%23a855f7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z'/%3E%3C/svg%3E">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Background elements -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="glass-panel main-header">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Dream Canvas</h1>
+                    <p>Image Studio</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button id="api-key-status" class="api-pill glass-button">
+                    <i data-lucide="key"></i>
+                    <span>Configure API Key</span>
+                    <div class="status-dot status-offline"></div>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left panel: Form Controls -->
+            <section class="glass-panel control-panel">
+                <h2 class="panel-title"><i data-lucide="sliders"></i> Studio Controls</h2>
+                
+                <form id="generator-form">
+                    <!-- Prompt -->
+                    <div class="form-group">
+                        <label for="prompt-input">
+                            <span>Image Prompt</span>
+                            <span class="char-count">0/1000</span>
+                        </label>
+                        <div class="textarea-wrapper">
+                            <textarea id="prompt-input" rows="4" placeholder="Describe the masterpiece you want to create... Be descriptive for DALL-E 3!" required></textarea>
+                        </div>
+                        
+                        <!-- Suggestion tags -->
+                        <div class="suggestion-chips">
+                            <button type="button" class="chip" data-prompt="a futuristic cyberpunk city with neon billboards, rainy streets, cinematic lighting, 8k resolution, vaporwave aesthetics">Cyberpunk City</button>
+                            <button type="button" class="chip" data-prompt="isometric 3D render of a cozy reading corner, warm volumetric light, miniature model, stylized, trending on artstation">Cozy 3D Corner</button>
+                            <button type="button" class="chip" data-prompt="a serene watercolor painting of a misty Japanese garden, cherry blossoms falling, peaceful, elegant, hand-painted">Japanese Garden</button>
+                            <button type="button" class="chip" data-prompt="macro photography of a magical glowing mushroom in a dark enchanted forest, colorful spores, bioluminescent, mystical, shallow depth of field">Glowing Forest</button>
+                            <button type="button" class="chip" data-prompt="portrait of a futuristic astronaut looking at the camera, glowing visor reflecting a colorful galaxy, highly detailed, sci-fi fantasy">Cosmic Astronaut</button>
+                        </div>
+                    </div>
+
+                    <!-- Model Selection -->
+                    <div class="form-group">
+                        <label>Select Model</label>
+                        <div class="model-selection">
+                            <input type="radio" name="model" id="model-gptimage2" value="gpt-image-2" checked>
+                            <label for="model-gptimage2" class="model-card">
+                                <div class="card-header">
+                                    <span class="model-name">GPT Image 2</span>
+                                    <span class="badge">Active Key Choice</span>
+                                </div>
+                                <p class="card-desc">Advanced next-generation image model. Excellent quality and adherence.</p>
+                            </label>
+
+                            <input type="radio" name="model" id="model-gptimage1" value="gpt-image-1">
+                            <label for="model-gptimage1" class="model-card">
+                                <div class="card-header">
+                                    <span class="model-name">GPT Image 1</span>
+                                </div>
+                                <p class="card-desc">Lightweight next-generation model. Faster, standard resolutions.</p>
+                            </label>
+
+                            <input type="radio" name="model" id="model-dalle3" value="dall-e-3">
+                            <label for="model-dalle3" class="model-card">
+                                <div class="card-header">
+                                    <span class="model-name">DALL-E 3</span>
+                                </div>
+                                <p class="card-desc">High fidelity, exceptional photorealism. Requires Paid Tier 1+ Key.</p>
+                            </label>
+                            
+                            <input type="radio" name="model" id="model-dalle2" value="dall-e-2">
+                            <label for="model-dalle2" class="model-card">
+                                <div class="card-header">
+                                    <span class="model-name">DALL-E 2</span>
+                                </div>
+                                <p class="card-desc">Legacy model. Faster generations. Requires Paid Tier 1+ Key.</p>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Size Resolution Selection -->
+                    <div class="form-group">
+                        <label>Resolution Ratio</label>
+                        <div class="size-selector" id="size-options-container">
+                            <!-- DALL-E 3 standard sizes -->
+                            <div class="size-option-wrapper d3-size">
+                                <input type="radio" name="size" id="size-1-1" value="1024x1024" checked>
+                                <label for="size-1-1" class="size-card">
+                                    <i data-lucide="square" class="size-icon"></i>
+                                    <span class="size-label">1:1 Square</span>
+                                    <span class="size-val">1024 x 1024</span>
+                                </label>
+                            </div>
+                            
+                            <div class="size-option-wrapper d3-size">
+                                <input type="radio" name="size" id="size-9-16" value="1024x1792">
+                                <label for="size-9-16" class="size-card">
+                                    <i data-lucide="smartphone" class="size-icon"></i>
+                                    <span class="size-label">9:16 Portrait</span>
+                                    <span class="size-val">1024 x 1792</span>
+                                </label>
+                            </div>
+                            
+                            <div class="size-option-wrapper d3-size">
+                                <input type="radio" name="size" id="size-16-9" value="1792x1024">
+                                <label for="size-16-9" class="size-card">
+                                    <i data-lucide="monitor" class="size-icon"></i>
+                                    <span class="size-label">16:9 Landscape</span>
+                                    <span class="size-val">1792 x 1024</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Parameters -->
+                    <div class="advanced-container glass-panel-inner">
+                        <div class="advanced-header" id="advanced-toggle">
+                            <span class="advanced-title"><i data-lucide="settings-2"></i> Quality & Style (DALL-E 3 Only)</span>
+                            <i data-lucide="chevron-down" class="toggle-icon"></i>
+                        </div>
+                        
+                        <div class="advanced-body expanded" id="advanced-settings-body">
+                            <!-- Quality -->
+                            <div class="sub-form-group">
+                                <label>Render Quality</label>
+                                <div class="pill-selector">
+                                    <input type="radio" name="quality" id="quality-standard" value="standard" checked>
+                                    <label for="quality-standard">Standard</label>
+                                    
+                                    <input type="radio" name="quality" id="quality-hd" value="hd">
+                                    <label for="quality-hd">HD Quality</label>
+                                </div>
+                            </div>
+                            
+                            <!-- Style -->
+                            <div class="sub-form-group">
+                                <label>Artistic Style</label>
+                                <div class="pill-selector">
+                                    <input type="radio" name="style" id="style-vivid" value="vivid" checked>
+                                    <label for="style-vivid">Vivid (Dramatic)</label>
+                                    
+                                    <input type="radio" name="style" id="style-natural" value="natural">
+                                    <label for="style-natural">Natural (Realistic)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="generate-btn" class="submit-button">
+                        <i data-lucide="wand-2"></i>
+                        <span>Generate Masterpiece</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right panel: Generation Canvas -->
+            <section class="glass-panel canvas-panel">
+                <div class="canvas-header">
+                    <h2 class="panel-title"><i data-lucide="eye"></i> Output Canvas</h2>
+                    <div class="canvas-actions" id="active-image-actions" style="display: none;">
+                        <button id="action-download" class="glass-button circle-btn" title="Download Image">
+                            <i data-lucide="download"></i>
+                        </button>
+                        <button id="action-copy-prompt" class="glass-button circle-btn" title="Copy Original Prompt">
+                            <i data-lucide="copy"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="canvas-body" id="canvas-display">
+                    <!-- Default Empty State -->
+                    <div class="canvas-placeholder" id="placeholder-state">
+                        <div class="placeholder-icon">
+                            <i data-lucide="image"></i>
+                        </div>
+                        <h3>Your Creative Workspace</h3>
+                        <p>Configure your settings on the left, enter a descriptive prompt, and click generate to visualize your imagination.</p>
+                        <div class="pulsing-glow"></div>
+                    </div>
+
+                    <!-- Generating Loading State -->
+                    <div class="canvas-loading" id="loading-state" style="display: none;">
+                        <div class="spinner-container">
+                            <div class="loading-spinner"></div>
+                            <div class="spinner-glow"></div>
+                        </div>
+                        <h3 id="loading-title">Generating Art...</h3>
+                        <p id="loading-subtitle">Contacting OpenAI servers & creating pixels...</p>
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <!-- Complete Image State -->
+                    <div class="canvas-result" id="result-state" style="display: none;">
+                        <div class="img-wrapper">
+                            <img id="generated-image" src="" alt="AI Generated Output">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revised Prompt Footer (DALL-E 3 expands prompts, useful for user) -->
+                <div class="canvas-footer" id="revised-prompt-panel" style="display: none;">
+                    <div class="revised-header">
+                        <span><i data-lucide="file-text"></i> DALL-E Revised Prompt</span>
+                        <button class="text-btn" id="copy-revised-btn"><i data-lucide="copy"></i> Copy</button>
+                    </div>
+                    <p id="revised-prompt-text"></p>
+                </div>
+            </section>
+        </main>
+
+        <!-- Image Gallery / History -->
+        <section class="glass-panel gallery-section">
+            <div class="gallery-header">
+                <div class="gallery-title">
+                    <i data-lucide="gallery-thumbnails"></i>
+                    <h2>Artwork Gallery</h2>
+                    <span id="gallery-count" class="gallery-count">0 items</span>
+                </div>
+            </div>
+            
+            <!-- Gallery Grid -->
+            <div class="gallery-grid" id="history-gallery">
+                <!-- Javascript will inject cards here -->
+            </div>
+            
+            <!-- Gallery Empty state -->
+            <div class="gallery-empty" id="gallery-empty-state">
+                <i data-lucide="images"></i>
+                <p>No images generated yet. Your creation history will appear here.</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- API Key Settings Modal -->
+    <div class="modal-overlay" id="api-modal">
+        <div class="glass-panel modal-container">
+            <button class="modal-close" id="close-modal">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="modal-header">
+                <div class="modal-icon">
+                    <i data-lucide="key"></i>
+                </div>
+                <h2>API Key Configuration</h2>
+            </div>
+            <div class="modal-body">
+                <p>To generate images, this application connects to the OpenAI DALL-E models. Please provide your OpenAI API key below.</p>
+                
+                <div class="alert alert-info">
+                    <i data-lucide="info"></i>
+                    <span>Your API key is saved strictly locally in your browser's <strong>localStorage</strong> and never shared with third parties.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label for="modal-key-input">OpenAI API Key</label>
+                    <div class="input-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="modal-key-input" placeholder="sk-proj-...">
+                        <button type="button" class="eye-toggle" id="toggle-key-visibility">
+                            <i data-lucide="eye" id="eye-icon"></i>
+                        </button>
+                    </div>
+                    <span class="input-hint">Starts with <code>sk-</code>. Get one from the <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI Developer Dashboard</a>.</span>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="glass-button" id="clear-api-key">Clear Key</button>
+                    <button class="submit-button" id="save-api-key">Save Settings</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox Modal for Gallery Inspection -->
+    <div class="modal-overlay" id="lightbox-modal">
+        <div class="lightbox-wrapper">
+            <button class="modal-close circle-btn" id="close-lightbox">
+                <i data-lucide="x"></i>
+            </button>
+            <div class="lightbox-content">
+                <div class="lightbox-image-container">
+                    <img id="lightbox-img" src="" alt="Enlarged gallery artwork">
+                </div>
+                <div class="glass-panel lightbox-details">
+                    <div class="details-section">
+                        <h3>Original Prompt</h3>
+                        <p id="lightbox-prompt"></p>
+                    </div>
+                    <div class="details-section" id="lightbox-revised-section">
+                        <h3>DALL-E Revised Prompt</h3>
+                        <p id="lightbox-revised"></p>
+                    </div>
+                    <div class="details-meta-grid">
+                        <div class="meta-item">
+                            <span class="meta-label">Model</span>
+                            <span class="meta-value" id="lightbox-model"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Resolution</span>
+                            <span class="meta-value" id="lightbox-size"></span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">Created At</span>
+                            <span class="meta-value" id="lightbox-date"></span>
+                        </div>
+                    </div>
+                    <div class="lightbox-actions">
+                        <button id="lightbox-download" class="submit-button">
+                            <i data-lucide="download"></i> Download Artwork
+                        </button>
+                        <button id="lightbox-delete" class="glass-button danger-btn">
+                            <i data-lucide="trash-2"></i> Delete Record
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
